@@ -14,6 +14,22 @@ type Item struct {
 	Quantity int
 }
 
+// BillingInterval represents the frequency of subscription billing
+type BillingInterval string
+
+const (
+	BillingIntervalMonthly BillingInterval = "month"
+	BillingIntervalYearly  BillingInterval = "year"
+)
+
+// CancellationTiming determines when a subscription cancellation takes effect
+type CancellationTiming string
+
+const (
+	CancellationTimingImmediately CancellationTiming = "immediately"
+	CancellationTimingPeriodEnd   CancellationTiming = "period_end"
+)
+
 type CheckoutParams struct {
 	ReturnURL string
 	Items     []Item
@@ -95,4 +111,66 @@ type ChargesPage struct {
 type PaymentQuerier interface {
 	ListCharges(ctx context.Context, params ChargeListParams) iter.Seq2[Payment, error]
 	ListChargesPaginated(ctx context.Context, params ChargeListPaginatedParams) (ChargesPage, error)
+}
+
+// SubscriptionParams contains parameters for creating a subscription checkout session
+type SubscriptionParams struct {
+	ReturnURL            string
+	Amount               *money.Money
+	Interval             BillingInterval
+	Metadata             map[string]string
+	SessionAliveDuration *time.Duration
+	AllowAdaptivePricing bool
+	CustomerEmail        *string
+}
+
+// SubscriptionInfo is returned after creating a subscription checkout session
+type SubscriptionInfo struct {
+	ClientSecret   string
+	SubscriptionId string
+}
+
+// Subscription represents a recurring subscription/membership
+type Subscription struct {
+	ID                string
+	Amount            *money.Money
+	Interval          BillingInterval
+	Status            string
+	Created           time.Time
+	CurrentPeriodEnd  time.Time
+	Metadata          map[string]string
+	CustomerID        string
+	BillingDetails    *BillingDetails
+	CheckoutSessionID string
+}
+
+type SubscriptionListParams struct {
+	CreatedAfter   *time.Time
+	CreatedBefore  *time.Time
+	Status         string
+	MetadataFilter map[string]string
+}
+
+type SubscriptionListPaginatedParams struct {
+	CreatedAfter   *time.Time
+	CreatedBefore  *time.Time
+	Status         string
+	MetadataFilter map[string]string
+	Limit          int
+	Cursor         string
+}
+
+type SubscriptionsPage struct {
+	Subscriptions []Subscription
+	HasMore       bool
+	NextCursor    string
+}
+
+type SubscriptionManager interface {
+	CreateSubscription(ctx context.Context, params SubscriptionParams) (SubscriptionInfo, error)
+	// CancelSubscription cancels a subscription. The timing parameter determines
+	// whether it cancels immediately or at the end of the current billing period.
+	CancelSubscription(ctx context.Context, subscriptionID string, timing CancellationTiming) error
+	ListSubscriptions(ctx context.Context, params SubscriptionListParams) iter.Seq2[Subscription, error]
+	ListSubscriptionsPaginated(ctx context.Context, params SubscriptionListPaginatedParams) (SubscriptionsPage, error)
 }

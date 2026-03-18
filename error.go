@@ -11,6 +11,9 @@ const (
 	ErrorReasonCheckoutExpired               Reason = "CheckoutExpired"
 	ErrorReasonNotCheckoutConfirmedEvent     Reason = "NotCheckoutConfirmedEvent"
 	ErrorReasonNotPaid                       Reason = "PaymentStatusIsNotPaid"
+	ErrorReasonFailedToCreatePrice           Reason = "FailedToCreatePrice"
+	ErrorReasonFailedToCreateSubscription    Reason = "FailedToCreateSubscription"
+	ErrorReasonFailedToCancelSubscription    Reason = "FailedToCancelSubscription"
 )
 
 var _ error = &Error{}
@@ -63,4 +66,16 @@ func NewNotCheckoutConfirmedEventError(message string) *Error {
 
 func NewNotPaidError(message string) *Error {
 	return newError(ErrorReasonNotPaid, message, nil)
+}
+
+func NewFailedToCreatePriceError(message string, cause error) *Error {
+	return newError(ErrorReasonFailedToCreatePrice, message, cause)
+}
+
+func NewFailedToCreateSubscriptionError(message string, cause error) *Error {
+	return newError(ErrorReasonFailedToCreateSubscription, message, cause)
+}
+
+func NewFailedToCancelSubscriptionError(message string, cause error) *Error {
+	return newError(ErrorReasonFailedToCancelSubscription, message, cause)
 }
