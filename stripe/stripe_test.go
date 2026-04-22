@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/International-Combat-Archery-Alliance/payments"
-	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v85"
 )
 
 func TestJoinWithAnd(t *testing.T) {
