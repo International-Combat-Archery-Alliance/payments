@@ -114,7 +114,7 @@ func (c *Client) CreateCheckout(ctx context.Context, params payments.CheckoutPar
 
 	checkoutParams := &stripe.CheckoutSessionCreateParams{
 		Mode:      stripe.String(string(stripe.CheckoutSessionModePayment)),
-		UIMode:    stripe.String("embedded"),
+		UIMode:    stripe.String(stripe.CheckoutSessionUIModeEmbeddedPage),
 		ReturnURL: stripe.String(params.ReturnURL),
 		LineItems: lineItems,
 		Metadata:  params.Metadata,
